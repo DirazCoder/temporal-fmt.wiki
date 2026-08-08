@@ -10,15 +10,17 @@ Everything here falls into one of four buckets, and the bucket matters more than
 
 These are real gaps worth closing, but the fix changes what a function *is*, not just what it does. Open an issue and propose an approach before sending a PR — otherwise you're guessing at a decision nobody's made yet.
 
-### `parse` doesn't flag mixed 12-hour/24-hour format strings
-
-A format string that mixes `H`/`HH` (24-hour) and `h`/`hh` (12-hour) tokens — `'HH h a'`, say, likely a copy-paste leftover from editing an example — currently parses without error. `resolveHour()` checks `fields.hour` (from `HH`/`H`) first and returns it if present, silently ignoring anything captured into `fields.hour12`/`isPM`. No warning, no throw.
-
-That's inconsistent with how `parse` handles every other ambiguity in the format string — missing `a` on a 12-hour token throws, an incomplete date throws, a weekday that doesn't match the actual date throws. Silently picking one hour value and dropping the other stands out as the one case that doesn't get the same treatment.
-
-Open question: should this throw (matching the rest of `parse`'s error philosophy), or is silently preferring 24-hour intentional and just needs a comment/README note saying so? Propose an approach in an issue before sending a PR — this is a "what should the behavior be," not a "here's the fix."
+*(nothing open right now — check back or file one if you've found a gap)*
 
 ## ✅ Resolved
+
+### `parse` throws on format strings that mix 24-hour and 12-hour tokens
+
+`resolveHour()` used to check `fields.hour` (from `HH`/`H`) first and return it if present, silently ignoring anything captured into `fields.hour12`/`isPM`. A format string like `'HH h a'` — plausibly a copy-paste leftover from editing an example — parsed without complaint, with the 24-hour value winning and the 12-hour value dropped on the floor unread.
+
+That stood out as the one ambiguity `parse` didn't already reject. Missing `a` on a 12-hour token throws, an incomplete date throws, a mismatched weekday throws — but two hour tokens disagreeing, or even agreeing, passed silently.
+
+Fixed: `resolveHour()` now throws whenever both `fields.hour` and `fields.hour12` are set, before either resolution branch runs — so it doesn't matter whether the two values agree. `parse` won't pick a winner between two tokens that shouldn't both be in the format string to begin with. See the README for the exact error message and examples.
 
 ### `Intl`/`Temporal` interop gap in `format()` on polyfilled environments
 
