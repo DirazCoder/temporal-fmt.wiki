@@ -6,18 +6,6 @@ This page tracks the gaps and open questions in `temporal-fmt` — the stuff tha
 
 Everything here falls into one of four buckets, and the bucket matters more than the description: it tells you whether there's a PR waiting to happen, a design conversation to have first, something already settled, or nothing to do at all.
 
-## 🔴 Blocked upstream — not fixable here
-
-These aren't bugs in `temporal-fmt`. They're consequences of how `Intl` and userland `Temporal` polyfills currently talk to each other. A PR against this repo can't close them; they'd need a spec or engine change somewhere else.
-
-### `Intl`/`Temporal` interop gap on polyfilled environments
-
-On Node < 26 without native `Temporal`, locale-aware tokens (`MMMM`, `EEEE`, `a`, etc.) throw `Cannot use valueOf` instead of working. The cause: `Intl.DateTimeFormat` reads fields directly off a native `Temporal` object, and a userland polyfill isn't one, so the read fails.
-
-The documented workaround — swap in the polyfill's own `Intl` export in place of the global one — stays a workaround, not a fix, until `Intl`/`Temporal` interop is resolved upstream. If you hit this and know of movement on the spec side, link it in an issue; that's more useful than a PR here.
-
-This was originally written against `matchesFormat`'s locale-aware token matching, but it applies to `parse` too: `parse` calls the same `getLocaleVocab()`/`Intl.DateTimeFormat` machinery whenever a locale-aware token or non-default calendar is involved, with no separate path for polyfilled environments. Same failure mode, same workaround, now on both functions (well, on `parse`, since `matchesFormat` is gone — see Resolved below).
-
 ## 🟡 Open design questions — needs discussion before a PR
 
 These are real gaps worth closing, but the fix changes what a function *is*, not just what it does. Open an issue and propose an approach before sending a PR — otherwise you're guessing at a decision nobody's made yet.
@@ -31,6 +19,14 @@ That's inconsistent with how `parse` handles every other ambiguity in the format
 Open question: should this throw (matching the rest of `parse`'s error philosophy), or is silently preferring 24-hour intentional and just needs a comment/README note saying so? Propose an approach in an issue before sending a PR — this is a "what should the behavior be," not a "here's the fix."
 
 ## ✅ Resolved
+
+### `Intl`/`Temporal` interop gap in `format()` on polyfilled environments
+
+On Node < 26 without native `Temporal`, locale-aware tokens (`MMMM`, `EEEE`, `a`, etc.) used to throw `Cannot use valueOf` when calling `format()`. The cause: `Intl.DateTimeFormat` reads fields directly off a native `Temporal` object, and a userland polyfill isn't one, so the read failed.
+
+Fixed by detecting native support once (`intlSupportsNativeTemporal()`, memoized) and falling back to the polyfill's own `Temporal.prototype.toLocaleString()` when it's missing — that method is part of the Temporal spec itself, so polyfills implement the formatting internally without needing the engine to recognize the object. Verified this produces identical output to the native path across the README's own examples (French, Arabic, Japanese, and Hebrew-calendar cases), running on Node 22 with no native `Temporal`.
+
+Correction to how this was previously described here: this page used to say `parse` shared the same failure mode via `getLocaleVocab()`. That was wrong even before this fix — `getLocaleVocab()` builds its month/weekday/day-period vocabulary from plain `Date` objects and native `Intl.DateTimeFormat`, never from a `Temporal` object, so it was never subject to the interop gap. `parse`'s only `Temporal` dependency is needing *some* global `Temporal` (native or polyfilled) to construct its result — a separate, unrelated requirement that was always true and still is.
 
 ### `matchesFormat` replaced by `parse`
 
@@ -54,6 +50,5 @@ Given a `yy` token, `parse` resolves `00–68` to `2000–2068` and `69–99` to
 
 ## Want to help?
 
-- **Blocked-upstream items**: track the relevant spec/engine issue, link it here, don't send a PR against this repo.
 - **Open design questions**: start an issue proposing an approach before writing code.
 - **Found something new?** If it's not listed above, it's not a known issue yet — open one.
