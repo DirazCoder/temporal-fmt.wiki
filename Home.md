@@ -1,5 +1,7 @@
 # Welcome to the temporal-fmt wiki!
 
+MESSAGE FROM ME 11/10/2026: This library slowed a lot, I know; I lost massive interest in it and just worked on "What if this happens if you do this or make the most complex shit in the world, e.g., a browser engine, possible?" Those types of projects now. This project may not be touched for another month. Best luck, I guess. I hope it gets touched less than that... Also, yeah, the library lost downloads a lot after I slowed down; it's not dead, but fewer people are using it after I release fewer versions. Good luck.
+
 # Roadmap & known issues
 
 Stuff that's worth writing down but doesn't belong in the README — mostly resolved issues with some backstory, plus a couple of decisions I keep having to re-explain in GitHub issues so I'm putting them here instead.
