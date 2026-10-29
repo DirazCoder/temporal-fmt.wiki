@@ -1,7 +1,6 @@
 # Welcome to the temporal-fmt wiki!
 
-Note: I am kind of bored with this library. Honestly, idk what to add or fix; it's pretty comprehensively tested against anything you could think of, and it had lots of stuff fixed, so idk what to fix now. Updates might be like, idk, 2x or 3x or 4x slower than they used to be. It has lots of features, basically a full kit, so I don't want to add anything like things no one asked for, e.g., CLI or mod system. You should check out my other new project, [nitpicky-md](https://github.com/DirazCoder/nitpicky-md) which I might focus more on
-
+Note: I am kind of bored with this library. Honestly, idk what to add or fix; it's pretty comprehensively tested against anything you could think of, and it had lots of stuff fixed, so idk what to fix now. Updates might be like, idk, 2x or 3x or 4x slower than they used to be. It has lots of features, basically a full kit, so I don't want to add anything like things no one asked for, e.g., CLI or mod system. You should check out my other new project, [nitpicky-md](https://github.com/DirazCoder/nitpicky-md) only if you use md. I hope you do, but it will be the one I might focus more on, probably.
 
 # Roadmap & known issues
 
