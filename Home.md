@@ -22,7 +22,7 @@ One correction: I'd previously written here that `parse` had the same failure mo
 
 **`matchesFormat` was removed, then restored.** It originally only checked shape and vocabulary — two digits for `MM`, a real month name for `MMMM` — not whether the resulting date could exist. `matchesFormat('yyyy-MM-dd', '2026-02-30')` returned `true`. Removed in favor of `parse()`, which builds a real `Temporal` object and lets `Temporal` reject invalid dates via `overflow: 'reject'`.
 
-Restored in 0.9.80 from the package root and `temporal-fmt/legacy` (also as `legacyMatchesFormat`) for scripts that still depend on it. It still only checks shape and vocabulary — that behavior hasn't changed. New code should use `parse()`.
+Restored in 0.9.82 from the package root and `temporal-fmt/legacy` (also as `legacyMatchesFormat`) for scripts that still depend on it. It still only checks shape and vocabulary — that behavior hasn't changed. New code should use `parse()`.
 
 ## Won't change
 
